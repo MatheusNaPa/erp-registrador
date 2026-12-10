@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Painel do gestor · erp-registrador{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Painel do gestor</h1>
+<div class="grid md:grid-cols-3 gap-4 mb-4">
+  {% for linha in resumo_status %}
+  <div class="bg-white rounded-xl shadow p-4"><p class="text-3xl font-bold">{{ linha.total }}</p>
+    <p class="text-sm text-slate-600">{{ linha.status }}</p></div>
+  {% endfor %}
+</div>
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="bg-white rounded-xl shadow p-4">
+    <h2 class="font-bold mb-3">Erros de processo abertos</h2>
+    {% for erro in erros_abertos %}
+      <div class="border-t py-2 text-sm flex justify-between gap-2">
+        <span><strong>{{ erro.pedido.codigo }}</strong> — {{ erro.get_tipo_display }}: {{ erro.descricao }}</span>
+        <form method="post">{% csrf_token %}<input type="hidden" name="erro_id" value="{{ erro.pk }}">
+          <button name="resolver_erro" class="text-emerald-700 font-medium">Resolver</button></form>
+      </div>
+    {% empty %}<p class="text-sm text-slate-500">Nenhum erro aberto.</p>{% endfor %}
+  </div>
+  <div class="bg-white rounded-xl shadow p-4">
+    <h2 class="font-bold mb-3">Criar usuário</h2>
+    <form method="post" class="space-y-2 text-sm">{% csrf_token %}{{ form.as_p }}
+      <button name="criar_usuario" class="bg-slate-900 text-white px-4 py-2 rounded">Criar login</button></form>
+  </div>
+</div>
+<div class="bg-white rounded-xl shadow p-4 mt-4">
+  <h2 class="font-bold mb-3">Usuários e cargos</h2>
+  {% for usuario in usuarios %}
+  <form method="post" class="border-t py-2 flex flex-wrap items-center gap-3 text-sm">{% csrf_token %}
+    <input type="hidden" name="usuario_id" value="{{ usuario.pk }}">
+    <span class="font-medium w-40">{{ usuario.username }}</span>
+    <span class="text-slate-500 w-32">{% if usuario.perfil %}{{ usuario.perfil.get_cargo_display }}{% else %}sem cargo{% endif %}</span>
+    <select name="cargo" class="border rounded px-2 py-1">
+      {% for valor, rotulo in cargos %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}
+    </select>
+    <button name="alterar_cargo" class="bg-slate-700 text-white px-3 py-1 rounded">Alterar cargo</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

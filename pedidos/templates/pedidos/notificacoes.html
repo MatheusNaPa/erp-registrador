@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Notificações · erp-registrador{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Notificações</h1>
+<form method="post" class="mb-4">{% csrf_token %}
+  <button class="bg-slate-900 text-white px-4 py-2 rounded text-sm">Marcar todas como lidas</button></form>
+<div class="bg-white rounded-xl shadow">
+  {% for n in notificacoes %}
+  <div class="border-t px-4 py-3 {% if not n.lida %}bg-amber-50{% endif %}">
+    <p class="font-medium text-sm">{{ n.titulo }}</p><p class="text-sm text-slate-600">{{ n.mensagem }}</p>
+    <p class="text-xs text-slate-400">{{ n.criado_em|date:"d/m/Y H:i" }}</p></div>
+  {% empty %}<p class="px-4 py-6 text-sm text-slate-500">Nenhuma notificação.</p>{% endfor %}
+</div>
+{% endblock %}

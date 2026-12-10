@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}erp-registrador{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <header class="bg-slate-900 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="{% url 'lista_pedidos' %}" class="font-bold text-lg">erp-registrador</a>
+      {% if user.is_authenticated %}
+      <nav class="flex items-center gap-4 text-sm">
+        <a href="{% url 'lista_pedidos' %}" class="hover:underline">Pedidos</a>
+        <a href="{% url 'painel_gestor' %}" class="hover:underline">Painel do gestor</a>
+        <a href="{% url 'relatorios' %}" class="hover:underline">Relatórios</a>
+        <a href="{% url 'notificacoes' %}" class="hover:underline">Notificações</a>
+        <span class="text-slate-300">{{ user.username }}{% if user.perfil %} · {{ user.perfil.get_cargo_display }}{% endif %}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button class="bg-slate-700 px-3 py-1 rounded hover:bg-slate-600">Sair</button>
+        </form>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    {% for message in messages %}
+      <div class="mb-3 rounded px-4 py-2 {% if message.tags == 'error' %}bg-red-100 text-red-800{% else %}bg-emerald-100 text-emerald-800{% endif %}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+    <p class="mt-10 text-xs text-slate-500">Versão de portfólio com dados fictícios — sem código ou dados de empresa.</p>
+  </main>
+</body>
+</html>

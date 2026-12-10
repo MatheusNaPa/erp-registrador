@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Pedidos · erp-registrador{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-1">Pedidos</h1>
+<p class="text-sm text-slate-600 mb-4">
+  {% if cargo == "vendedor" %}Você está vendo os seus pedidos e a fase de cada um, para atualizar o cliente.
+  {% else %}Acompanhe a fase de cada pedido no processo.{% endif %}
+</p>
+<form method="get" class="mb-4 flex gap-2">
+  <select name="status" class="border rounded px-3 py-2 bg-white">
+    <option value="">Todos os status</option>
+    {% for valor, rotulo in status_opcoes %}
+      <option value="{{ valor }}" {% if status_atual == valor %}selected{% endif %}>{{ rotulo }}</option>
+    {% endfor %}
+  </select>
+  <button class="bg-slate-900 text-white px-4 py-2 rounded">Filtrar</button>
+</form>
+<div class="bg-white rounded-xl shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left">
+      <tr><th class="px-4 py-3">Código</th><th class="px-4 py-3">Cliente</th><th class="px-4 py-3">Vendedor</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Envio</th><th class="px-4 py-3">Erros abertos</th></tr>
+    </thead>
+    <tbody>
+      {% for pedido in pedidos %}
+      <tr class="border-t hover:bg-slate-50">
+        <td class="px-4 py-3"><a class="text-blue-700 font-medium" href="{% url 'detalhe_pedido' pedido.pk %}">{{ pedido.codigo }}</a></td>
+        <td class="px-4 py-3">{{ pedido.cliente }}</td>
+        <td class="px-4 py-3">{{ pedido.vendedor.username }}</td>
+        <td class="px-4 py-3"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded-full text-xs">{{ pedido.get_status_display }}</span></td>
+        <td class="px-4 py-3">{{ pedido.get_metodo_envio_display }}</td>
+        <td class="px-4 py-3">{{ pedido.erros.all|length }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Nenhum pedido. Rode <code>python manage.py seed_demo</code>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

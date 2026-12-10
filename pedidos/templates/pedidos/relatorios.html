@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Relatórios · erp-registrador{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Relatórios</h1>
+<div class="grid md:grid-cols-3 gap-4">
+  <div class="bg-white rounded-xl shadow p-4"><h2 class="font-bold mb-2">Pedidos por status</h2>
+    {% for linha in por_status %}<p class="text-sm border-t py-2">{{ linha.status }}: <strong>{{ linha.total }}</strong></p>{% endfor %}</div>
+  <div class="bg-white rounded-xl shadow p-4"><h2 class="font-bold mb-2">Erros por tipo</h2>
+    {% for linha in erros_por_tipo %}<p class="text-sm border-t py-2">{{ linha.tipo }}: <strong>{{ linha.total }}</strong></p>
+    {% empty %}<p class="text-sm text-slate-500">Sem erros.</p>{% endfor %}</div>
+  <div class="bg-white rounded-xl shadow p-4"><h2 class="font-bold mb-2">Aguardando faturar</h2>
+    <p class="text-3xl font-bold">{{ aguardando_faturar }}</p>
+    <a href="?exportar=csv" class="inline-block mt-3 bg-slate-900 text-white px-4 py-2 rounded text-sm">Exportar pedidos (CSV)</a></div>
+</div>
+{% endblock %}

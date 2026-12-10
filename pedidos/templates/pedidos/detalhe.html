@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ pedido.codigo }} · erp-registrador{% endblock %}
+{% block content %}
+<a href="{% url 'lista_pedidos' %}" class="text-sm text-blue-700">← Pedidos</a>
+<div class="flex flex-wrap items-center justify-between gap-3 mt-2 mb-4">
+  <h1 class="text-2xl font-bold">{{ pedido.codigo }} — {{ pedido.cliente }}</h1>
+  <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm">{{ pedido.get_status_display }}</span>
+</div>
+<p class="text-sm text-slate-600 mb-4">Vendedor: {{ pedido.vendedor.username }} · Envio: {{ pedido.get_metodo_envio_display }}
+  {% if pedido.volumes %}· Volumes: {{ pedido.volumes }}{% endif %}{% if pedido.peso_kg %}· Peso: {{ pedido.peso_kg }} kg{% endif %}
+  {% if pedido.pagamento %}· Pagamento: {{ pedido.pagamento.get_status_display }}{% endif %}</p>
+
+<div class="bg-white rounded-xl shadow p-4 mb-4">
+  <h2 class="font-bold mb-3">Itens — separação e conferência</h2>
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-500"><tr><th class="py-2">Produto</th><th>Pedido</th><th>Separado</th><th>Conferido</th><th>Situação</th></tr></thead>
+    <tbody>
+    {% for item in pedido.itens.all %}
+      <tr class="border-t">
+        <td class="py-2">{{ item.produto }} <span class="text-slate-400">{{ item.sku }}</span></td>
+        <td>{{ item.quantidade_pedida }}</td><td>{{ item.quantidade_separada }}</td>
+        <td>{% if item.conferido %}Sim{% else %}Não{% endif %}</td>
+        <td>{% if item.divergente %}<span class="text-red-700">Divergente</span>{% else %}<span class="text-emerald-700">Convergindo</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if cargo == "separador" or cargo == "gestor" %}
+  <form method="post" class="mt-4 flex flex-wrap gap-2 items-end">{% csrf_token %}
+    <input type="hidden" name="acao" value="separar">
+    {% for item in pedido.itens.all %}
+      <label class="text-xs">{{ item.produto }}<br>
+        <input type="number" min="0" name="separada_{{ item.pk }}" value="{{ item.quantidade_separada }}" class="border rounded px-2 py-1 w-24"></label>
+    {% endfor %}
+    <button class="bg-slate-900 text-white px-4 py-2 rounded text-sm">Salvar separação</button>
+  </form>
+  {% endif %}
+
+  {% if cargo == "conferente" or cargo == "gestor" %}
+  <form method="post" class="mt-4 flex flex-wrap gap-3 items-center">{% csrf_token %}
+    <input type="hidden" name="acao" value="conferir">
+    {% for item in pedido.itens.all %}
+      <label class="text-sm"><input type="checkbox" name="conferido_{{ item.pk }}" {% if item.conferido %}checked{% endif %}> {{ item.produto }}</label>
+    {% endfor %}
+    <button class="bg-slate-900 text-white px-4 py-2 rounded text-sm">Salvar conferência</button>
+  </form>
+  {% endif %}
+
+  {% if proxima_acao %}
+  <form method="post" class="mt-5">{% csrf_token %}
+    <input type="hidden" name="acao" value="avancar">
+    <button class="bg-emerald-700 text-white px-5 py-2 rounded font-medium">{{ proxima_acao.rotulo }} →</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="bg-white rounded-xl shadow p-4">
+    <h2 class="font-bold mb-3">Erros de processo</h2>
+    {% for erro in pedido.erros.all %}
+      <p class="text-sm border-t py-2">{{ erro.get_tipo_display }} — {{ erro.descricao|default:"sem descrição" }}
+        {% if erro.resolvido %}<span class="text-emerald-700">(resolvido)</span>{% else %}<span class="text-red-700">(aberto)</span>{% endif %}</p>
+    {% empty %}<p class="text-sm text-slate-500">Nenhum erro registrado.</p>{% endfor %}
+    <form method="post" class="mt-3 space-y-2">{% csrf_token %}
+      <input type="hidden" name="acao" value="erro">
+      {{ erro_form.as_p }}
+      <button class="bg-red-700 text-white px-4 py-2 rounded text-sm">Registrar erro</button>
+    </form>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4">
+    <h2 class="font-bold mb-3">Histórico de status</h2>
+    {% for h in pedido.historico.all %}
+      <p class="text-sm border-t py-2">{{ h.criado_em|date:"d/m/Y H:i" }} — {{ h.status_anterior }} → <strong>{{ h.status_novo }}</strong> por {{ h.alterado_por.username }}</p>
+    {% empty %}<p class="text-sm text-slate-500">Sem movimentações ainda.</p>{% endfor %}
+    {% if cargo == "gestor" %}
+    <form method="post" class="mt-4 flex gap-2">{% csrf_token %}
+      <input type="hidden" name="acao" value="envio">
+      <select name="metodo_envio" class="border rounded px-2 py-2 text-sm">
+        <option value="a_definir">A definir</option><option value="correios">Correios</option>
+        <option value="transportadora">Transportadora</option><option value="motoboy">Motoboy</option>
+      </select>
+      <button class="bg-slate-900 text-white px-4 py-2 rounded text-sm">Definir envio</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
